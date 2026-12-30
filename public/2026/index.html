@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<base href="/2026/">
+<title>Photoire 365日</title>
+<meta name="description" content="2026年に毎日撮った写真が、カメラのまわりを渦巻いて、最後に1年の一覧になります。">
+<link rel="canonical" href="https://photoire.attdesign.site/2026/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Photoire 365日">
+<meta property="og:url" content="https://photoire.attdesign.site/2026/">
+<meta property="og:image" content="https://photoire.attdesign.site/ogp.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kaisei+Opti:wght@400;500;700&family=Zen+Kaku+Gothic+Antique:wght@400;500&display=swap">
+<style>
+:root{color-scheme:light;--bg:#f5f4ef;--ink:#202020;--line:#a9a8a3}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 "Zen Kaku Gothic Antique",sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none;cursor:grab}
+.serif,h1{font-family:"Kaisei Opti",serif}
+h1 a{display:block;position:relative;padding:7px 12px;background:var(--bg);color:inherit;text-decoration:none;transition:opacity .4s ease}h1 a::after{content:'';position:absolute;inset:-4px}h1 a:hover{opacity:.6}h1 a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+h1{position:fixed;left:32px;top:28px;margin:0;font-weight:500;font-size:24px;line-height:1;letter-spacing:.03em}
+h1 i,#pick i{position:absolute;width:8px;height:8px;border:1px solid var(--line)}
+i:nth-of-type(1){left:0;top:0;border-width:1px 0 0 1px!important}i:nth-of-type(2){right:0;top:0;border-width:1px 1px 0 0!important}
+i:nth-of-type(3){left:0;bottom:0;border-width:0 0 1px 1px!important}i:nth-of-type(4){right:0;bottom:0;border-width:0 1px 1px 0!important}
+#c:focus-visible{outline:2px solid var(--ink);outline-offset:3px}#c:focus-visible{outline-offset:-6px}
+#vf{position:fixed;pointer-events:none;box-shadow:0 0 0 200vmax #f5f4ef99}
+#vf svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke:var(--line);stroke-width:1}
+#cat span{background:var(--bg);padding:2px 12px}#cat{position:absolute;left:0;right:0;top:-34px;text-align:center;font-size:17px;line-height:1}
+#lcd{position:absolute;left:0;right:0;bottom:0;height:44px;background:#b7b6b1;color:#fff;display:flex;align-items:center;justify-content:center;gap:clamp(16px,4vw,44px);font-size:14px;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+#lcd span{min-width:6em}#lcd span:last-child{text-align:right}
+#bars{display:flex;align-items:flex-end;gap:3px;height:18px}#bars b{width:5px;height:100%;background:#fff;opacity:.35;transform-origin:bottom}
+#msg span{background:var(--bg);padding:4px 14px;box-decoration-break:clone;-webkit-box-decoration-break:clone}#msg{position:fixed;left:0;right:0;text-align:center;font-size:17px;line-height:1.6;letter-spacing:.06em;opacity:0;transition:opacity 1.4s ease;pointer-events:none}
+#pick{position:fixed;pointer-events:none;opacity:0;transition:opacity .25s ease}
+#pick p{position:absolute;left:50%;top:calc(100% + 4px);transform:translateX(-50%);margin:0;padding:1px 8px;background:var(--ink);color:#fff;font-size:13px;white-space:nowrap}
+#pick i{border-color:var(--ink)}
+#mon span{position:fixed;transform:translate(-50%,-50%);font-size:13px;color:#6b6a66;pointer-events:none}#mon{opacity:0;transition:opacity .6s}
+#err{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;pointer-events:none;transition:opacity .4s ease}
+#pct{font-size:44px;line-height:1;letter-spacing:.03em;font-variant-numeric:tabular-nums}#pct small{font-size:20px;margin-left:3px}
+#bar{width:180px;height:1px;margin:18px 0 12px;background:var(--line)}#bar b{display:block;height:100%;background:var(--ink);transform:scaleX(0);transform-origin:left}
+@media(max-width:600px){h1{left:18px;top:20px;font-size:20px}#msg{font-size:16px}#mon span{font-size:10px}}
+</style></head><body>
+<canvas id="c" tabindex="0" role="application" aria-label="カメラのまわりを渦巻いた1年分の写真が、最後に一覧になります。一覧では矢印キーで日付を選んで大きく見られ、Escで閉じます"></canvas>
+<div id="vf"><div id="cat" class="serif"><span>daily</span></div><svg id="marks"></svg><div id="lcd"><span id="date"></span><div id="bars"></div><span id="num"></span></div></div>
+<h1><a href="/" aria-label="Photoire トップページへ">Photoire<i></i><i></i><i></i><i></i></a></h1>
+<div id="msg" class="serif"><span id="msgt"></span></div>
+<div id="pick"><i></i><i></i><i></i><i></i><p></p></div>
+<div id="err"><div id="pct" class="serif"><span id="pctn">0</span><small>%</small></div><div id="bar" role="progressbar" aria-label="読み込み" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><b></b></div><span>写真を読み込んでいます</span></div>
+<script src="js/three.min.js"></script>
+<script src="js/GLTFLoader.js"></script>
+<script>
+(async()=>{
+// 写真の枚数・日付・元画像の一覧。サイトのビルド時に自動で作られる
+const DATA=await fetch('photos.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).catch(e=>{document.getElementById('err').textContent='読み込めませんでした。再読み込みしてください。';throw e});
+// ---- 設定 -------------------------------------------------
+const YEAR=DATA.year,TOTAL=365;
+const DONE=DATA.n;                      // 写真の枚数。photos.json から自動で決まる
+const RUN=.9,RUNLEN=1.2;                 // 写真が一気に現れる開始時刻と、出そろうまでの長さ
+const SPEED=.6;                         // 回る速さ（ラジアン/秒）。最初から最後まで一定
+const HOLD=2;                           // 渦を見せてから、一覧へほどけはじめるまでの秒数
+const SIZE=1.2,SPACE=1.95;               // 渦の写真の大きさと、隣との間隔（写真の幅に対する割合）
+const LOOSE=1;                         // 渦の写真のばらつき。0で整列、1で自然に散る
+const GL=5.2;                           // 一覧へほどける長さ（秒）
+const LOOK=.52,TURNT=14;                // カメラを斜め上から見下ろす角度（ラジアン）と、1周の秒数
+const CURVE=.95;                        // ほどけるとき、上の段が逆さの山・下の段が山になる大きさ。0でまっすぐ
+const TILT=.21;                         // 見下ろす角度
+// -----------------------------------------------------------
+const $=i=>document.getElementById(i),cv=$('c');
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,k)=>a+(b-a)*k;
+const inout=k=>k*k*k*(k*(k*6-15)+10),out=k=>1-(1-k)**4;
+const days=[];for(let i=0;i<TOTAL;i++){const d=new Date(YEAR,0,1+i);days.push({m:d.getMonth(),d:d.getDate()-1})}
+const jp=i=>{const d=days[DATA.day?DATA.day[i]:i];return`${d.m+1}月${d.d+1}日`};
+const END=RUN+RUNLEN;
+$('bars').innerHTML='<b></b>'.repeat(12);
+$('msgt').textContent=DONE<TOTAL?`毎日1枚を、${DONE}日。`:`毎日1枚を、${TOTAL}日。`;
+
+const gl2=document.createElement('canvas').getContext('webgl2');if(!gl2){$('err').textContent='お使いの環境では、このアニメーションを表示できません。';throw Error('WebGL2 is not available')}
+const ren=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+ren.setPixelRatio(Math.min(devicePixelRatio||1,2));ren.outputEncoding=THREE.sRGBEncoding;ren.physicallyCorrectLights=true;
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,.3,120),TAN=Math.tan(15*Math.PI/180);
+
+// ---- プリント（365枚を1回で描く）----
+const geo=new THREE.PlaneGeometry(1,1),COLS=20,ROWS=19,IN=.005;   // 写真シートは横20枚×縦19段。1月1日が左上
+const rect=new Float32Array(TOTAL*4),id=new Float32Array(TOTAL),dev=new Float32Array(TOTAL);
+for(let i=0;i<TOTAL;i++){rect.set([(i%COLS+IN)/COLS,1-(Math.floor(i/COLS)+1-IN)/ROWS,(1-2*IN)/COLS,(1-2*IN)/ROWS],i*4);id[i]=i}
+geo.setAttribute('rect',new THREE.InstancedBufferAttribute(rect,4));geo.setAttribute('id',new THREE.InstancedBufferAttribute(id,1));
+const devA=new THREE.InstancedBufferAttribute(dev,1);geo.setAttribute('dev',devA);   // 現れ具合 0→1（ピントが合うまで）
+const U={map:{value:null},aw:{value:5120},hi:{value:null},hn:{value:-1},hk:{value:0},sel:{value:-1},dim:{value:0},done:{value:DONE},depth:{value:new THREE.Vector2(10,40)}};
+const mesh=new THREE.InstancedMesh(geo,new THREE.ShaderMaterial({uniforms:U,side:THREE.DoubleSide,transparent:true,extensions:{derivatives:true,shaderTextureLOD:true},vertexShader:`
+attribute vec4 rect;attribute float id,dev;varying float dv;varying vec2 q;varying vec4 r;varying float n,z,face;
+void main(){q=uv;dv=dev;r=rect;n=id;vec4 p=modelViewMatrix*instanceMatrix*vec4(position,1.);z=-p.z;
+face=normalize(mat3(modelViewMatrix)*mat3(instanceMatrix)*vec3(0.,0.,1.)).z;gl_Position=projectionMatrix*p;}`,fragmentShader:`
+uniform sampler2D map,hi;uniform float aw,hn,hk;uniform float sel,dim,done;uniform vec2 depth;varying vec2 q;varying vec4 r;varying float n,z,face,dv;
+const vec3 bg=vec3(.961,.957,.937);
+void main(){
+ vec2 e=min(q,1.-q),k=max(vec2(.014)-e,0.);if(length(k)>.014)discard;
+ if(dv<=0.)discard;
+ float al=1.;
+ vec2 t=gl_FrontFacing?q:vec2(1.-q.x,q.y);                       // 裏へ回っても写真が正しく見える
+ vec3 c=texture2D(map,r.xy+t*r.zw).rgb;
+ if(abs(n-hn)<.5)c=mix(c,texture2D(hi,t).rgb,hk);                  // 大きく開いた写真だけ、高解像度に差し替える
+ if(dv<1.){                                   // ピント：ぼけから合っていく
+  float b=(1.-smoothstep(.1,.95,dv))*.16;vec3 k3=vec3(0.);float lod=log2(max(1.,b*r.z*aw*.42));
+  for(int i=0;i<24;i++){float f=float(i)+.5,g=f*2.39996,d=sqrt(f/24.)*b;k3+=texture2DLodEXT(map,r.xy+clamp(t+vec2(cos(g),sin(g))*d,.02,.98)*r.zw,lod).rgb;}
+  c=k3/24.;al=smoothstep(0.,.4,dv);float so=b*.9+.001;al*=smoothstep(0.,so,min(e.x,e.y));}
+ float m=min(e.x,e.y),w=fwidth(m);
+ if(n>done-.5)c=mix(vec3(.7,.695,.68),bg,smoothstep(0.,w,m-max(.015,w*1.1)));
+ else{c*=.88+.12*clamp(abs(face)*1.1,0.,1.);c=mix(vec3(.80,.79,.765),c,smoothstep(0.,w*1.2,m));}   // 紙の縁
+ c=mix(c,bg,.42*smoothstep(depth.x,depth.y,z));                                                  // 奥は空気に溶ける
+ c=mix(c,bg,dim*step(.5,abs(n-sel)));gl_FragColor=vec4(c,al);}`}),TOTAL);
+mesh.count=DONE;mesh.renderOrder=-1;mesh.frustumCulled=false;scene.add(mesh);
+
+// ---- カメラ本体（Blenderで制作）----
+const rig=new THREE.Group();scene.add(rig);
+{const env=new THREE.Scene(),box=(x,y,z,w,h,d,c,i)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(i),side:THREE.DoubleSide}));m.position.set(x,y,z);env.add(m)};
+ box(0,0,0,20,20,20,'#efece4',.30);box(-7,6,4,5,.2,5,'#fff6e8',9);box(8,1,3,.2,9,2,'#eef3ff',6);box(0,7,-6,9,.2,2,'#ffffff',7);box(0,-8,0,14,.2,14,'#d8d4c8',.6);box(-8,0,-2,.2,8,3,'#22211f',.3);
+ const pm=new THREE.PMREMGenerator(ren);scene.environment=pm.fromScene(env,.02).texture;
+ const L=(c,i,x,y,z)=>{const l=new THREE.DirectionalLight(c,i);l.position.set(x,y,z);scene.add(l);return l};
+ const k=L('#fff8ee',2.5,-3.2,5.2,5.5);ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;k.castShadow=true;k.shadow.mapSize.set(2048,2048);Object.assign(k.shadow.camera,{left:-2,right:2,top:2,bottom:-2,near:1,far:16});k.shadow.bias=-.0006;k.shadow.normalBias=.012;k.shadow.radius=5;L('#eef2ff',.7,5,1,3)}
+// 写真から浮かせるための柔らかい影
+{const k=document.createElement('canvas');k.width=k.height=128;const g=k.getContext('2d'),q=g.createRadialGradient(64,64,18,64,64,64);q.addColorStop(0,'rgba(40,36,28,.34)');q.addColorStop(.55,'rgba(40,36,28,.15)');q.addColorStop(1,'rgba(40,36,28,0)');g.fillStyle=q;g.fillRect(0,0,128,128);
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(4.1,3.1),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(k),transparent:true,depthWrite:false}));m.position.set(.08,-.2,-.75);rig.add(m)}
+let halo=null;rig.traverse(o=>{if(o.isMesh)halo=o});scene.add(halo);   // 影は回さない
+const skin=new Map(),shells=[];let shade=1;
+function fade(a){                       // カメラ本体の濃さ。1＝見えている、0＝消えている
+  if(a===shade)return;const on=a<1,was=shade<1;shade=a;
+  for(const[m,v]of skin){m.opacity=v.o*a;if(on!==was&&!v.glass)m.transparent=on}
+  if(on!==was)for(const p of shells)p.visible=on}
+const names={};
+function setup(g){
+  g.scene.position.set(0,-.9,0);rig.add(g.scene);
+  g.scene.traverse(o=>{names[o.name]=o;if(o.isMesh){const m=o.material;
+    o.receiveShadow=true;o.castShadow=m.name!=='PC2_Glass';
+    if(m.name==='PC2_Glass')o.material=new THREE.MeshPhysicalMaterial({color:'#ffffff',roughness:0,metalness:0,transparent:true,opacity:.16,envMapIntensity:3,depthWrite:false});
+    if(m.name==='PC2_Ivory'){m.color.set('#f3f1ea').convertSRGBToLinear();m.envMapIntensity=1}
+    if(m.name==='PC2_RearElement')m.color.set('#23213a').convertSRGBToLinear();}});
+  if(names.Print)names.Print.visible=false;
+  // その場で消すための準備。先に外側の形だけを奥行きに書き、中の部品が透けないようにする
+  const parts=[];g.scene.traverse(o=>{if(o.isMesh)parts.push(o)});const pre=new THREE.MeshBasicMaterial({colorWrite:false,transparent:true,side:THREE.DoubleSide});
+  for(const o of parts){const m=o.material,glass=m.transparent;o.renderOrder=glass?3:2;if(!skin.has(m))skin.set(m,{o:m.opacity,glass});
+    if(!glass){const p=new THREE.Mesh(o.geometry,pre);p.renderOrder=1;p.visible=false;p.raycast=()=>{};o.add(p);shells.push(p)}}
+  const pose=new THREE.AnimationMixer(g.scene);pose.clipAction(g.animations[0]).play();pose.setTime(0)}   // 絞りが開いた状態で止めておく
+
+let W=1,H=1,box={},grid={},DC=9,FOC=1,PW=.66,RS=1,DP=.2,tall=false;
+const PH=new Float32Array(TOTAL+1),YY=new Float32Array(TOTAL+1); // らせんの各位置の角度と高さ
+let LO=0,STEP=1,hb=0,ym=0,pm=0,rm=0,FW=.68;                // rm: 開くときの中心の段、FW: 平らに開いたときの写真の幅
+const wr=new Uint8Array(TOTAL),TK=new THREE.Quaternion();
+let G=0,list=0,auto=1,scr=0,sv=0;const mag=new Float32Array(TOTAL),GP=new THREE.Vector3();
+let t=0,now=0,head=0,swirl=0,spin=0,TOP=60,BOT=0,mouse=null,hov=-1,open=-1,last=-1,lift=0,drag=null,moved=0;
+const sx=new Float32Array(TOTAL),sy=new Float32Array(TOTAL),sw=new Float32Array(TOTAL),dd=new Float32Array(TOTAL);
+// 輪の半径。上から下まで一定
+const rad=()=>RS*3.7;
+function frame(){       // ファインダーの枠。最初から最後まで動かない
+  const{x,y,w,h,v}=box;Object.assign($('vf').style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});$('msg').style.top=y+h+16+'px';
+  const L=Math.min(w,h)*.17,P=[];
+  for(const[a,b]of[[0,0],[1,0],[0,1],[1,1]]){const X=a*w,Y=b*v,i=a?-1:1,j=b?-1:1;P.push(`M${X} ${Y+j*L}V${Y}H${X+i*L}`)}
+  $('marks').innerHTML=`<path d="${P.join('')}"/>`}
+function size(){
+  W=innerWidth;H=innerHeight;ren.setSize(W,H,false);cam.aspect=W/H;tall=W/H<.8;
+  const top=W<=600?128:134,ah=H-top-78,w=Math.min(W-(W<=600?28:64),ah*1.62,1100),h=Math.min(ah,tall?w*1.45:ah);
+  box={x:(W-w)/2,y:top+(ah-h)/2,w,h,v:h-44};
+  FOC=H/(2*TAN);
+  // カメラは枠の中でゆったり、渦は画面の角まで届く大きさに
+  DC=2.6*FOC/Math.min(box.w*(tall?.54:.36),box.v*.62)+.5;
+  const cx=box.x+box.w/2,cy=box.y+box.v/2,vis=H/FOC*DC;
+  RS=clamp(W/FOC*DC/9.4,.62,1.12);PW=SIZE*(tall?.88:1);
+  // 段の間隔は一定。カメラがちょうど収まる高さに合わせる
+  const R=rad(),near=DC/(DC-R),step=((tall?3.3:2.75)+PW*near)/near,lo=-vis*.72-.6,d=PW*SPACE/R;DP=d;LO=lo;STEP=step;TOP=(vis*.80+1.2-lo)/(step*d/(Math.PI*2));   // 画面の上端にあたる位置
+  BOT=(-vis*.60-lo)/(step*d/(Math.PI*2));             // 新しい写真が現れはじめる位置（画面の下のほう）
+  for(let i=0;i<=TOTAL;i++){PH[i]=i*d;YY[i]=lo+step*i*d/(Math.PI*2)}
+  U.depth.value.set(DC-.5,DC+rad()*1.25);
+  cam.position.set(0,0,DC);cam.setViewOffset(W,H,W/2-cx,H/2-cy,W,H);cam.updateProjectionMatrix();cam.updateMatrixWorld();
+  // 一覧の並び。全部が枠に収まる、いちばん大きく見える列数を選ぶ
+  const aw=box.w-(tall?28:52),gh=box.v-(tall?28:44);let c=1,q=0;
+  for(let n=4;n<80;n++){const z=Math.min(aw/n,gh/Math.ceil(DONE/n));if(z>q){q=z;c=n}}
+  let long=0;if(q<(W>700?19:34)){c=Math.max(5,Math.round(aw/58));q=aw/c;long=Math.max(0,Math.ceil(DONE/c)*q-gh)}   // 小さい画面では縦に送る
+  const rows=Math.ceil(DONE/c);grid={c,q,long,x:cx-c*q/2+q/2,y:long?box.y+(tall?14:22)+q/2:cy-rows*q/2+q/2};
+  scr=clamp(scr,0,long);frame()}
+const M=new THREE.Matrix4(),E=new THREE.Euler(),Z=new THREE.Vector3(),P=new THREE.Vector3(),P2=new THREE.Vector3(),Q=new THREE.Quaternion(),Q2=new THREE.Quaternion(),ID=new THREE.Quaternion(),TQ=new THREE.Quaternion();
+// らせん上の位置。u=0 が下、u=TOTAL が上。写真は帯の上をなぞって、回りながら昇る
+const T1=new THREE.Vector3(),UP=new THREE.Vector3(),NN=new THREE.Vector3(),BM=new THREE.Matrix4();
+function at(o,u){
+  const i=clamp(Math.floor(u),0,TOTAL-1),k=u-i,y0=YY[i]+(YY[i+1]-YY[i])*k,ph=PH[i]+(PH[i+1]-PH[i])*k,a=swirl-ph;
+  const R=rad(),y=y0;
+  o.set(Math.sin(a)*R,y,Math.cos(a)*R);return a}
+// 1枚ごとの高さ・奥行き・傾き・大きさ・間隔の違い。写真と一緒に動くので、流れの速さは変わらない
+const hs=(i,k)=>{const v=Math.sin(i*k+k*7.7)*43758.5453;return(v-Math.floor(v))*2-1};
+const SC=[...Array(TOTAL)].map((_,i)=>({y:(((i*.618034)%1)*2-1)*.5+hs(i,3.11)*.1,r:hs(i,12.98)*.17,z:hs(i,78.23)*.17,x:hs(i,45.16)*.1,s:hs(i,94.67)*.14,t:hs(i,27.61)*.14,u:hs(i,61.9)*.16}));
+function loosen(i,w){const c=SC[i],R=1+c.r*w;P.x*=R;P.z*=R;P.y+=c.y*w;Q.multiply(Q2.setFromEuler(E.set(c.t*w,c.x*w*2,c.z*w)))}
+function spiral(u,i){
+  u=clamp(u+SC[i].u*LOOSE,.5,TOTAL-.5);
+  at(T1,u-.5);at(P,u+.5);T1.sub(P).normalize();                       // 進む向き＝写真の横方向
+  at(P,u);UP.set(0,1,0);
+  NN.crossVectors(T1,UP).normalize();UP.crossVectors(NN,T1);
+  Q.setFromRotationMatrix(BM.makeBasis(T1,UP,NN));loosen(i,LOOSE);
+  P.applyQuaternion(TQ);Q.premultiply(TQ);return DC-P.z}
+// 帯がカメラの上と下を通る向き。帯の形は動かさず、写真だけが帯の上を進む
+function rest(){const m=rad()*Math.tan(TILT);let i=0;while(i<TOTAL&&YY[i]<m)i++;return Math.PI+PH[i]}
+// 帯が出そろうころ、1月1日が画面の上端に着く
+TQ.setFromEuler(E.set(TILT,0,.05,'XYZ'));               // 見る角度は固定
+function begin(){swirl=rest();head=Math.max(0,TOP-(still?0:SPEED*END/DP))}
+// 一覧のマス。画面の位置から空間の位置を出す
+function cell(o,i,near){const D=DC*(1-near),x=grid.x+(i%grid.c)*grid.q,y=grid.y+Math.floor(i/grid.c)*grid.q-scr;
+  return o.set((x-box.x-box.w/2)*D/FOC,(box.y+box.v/2-y)*D/FOC,DC-D)}
+function turn(to){
+  if(!to)head=TOP+12;
+  list=to;auto=0;sv=0;open=hov=-1;
+  hb=Math.floor(head/DONE)*DONE;const h0=head-hb,C=grid.c,mid=clamp(h0-(BOT+TOP)*.52,0,DONE-1);
+  for(let i=0;i<DONE;i++){const u=(((head-i)%DONE)+DONE)%DONE;wr[i]=i>h0&&u<TOP+3?1:0}
+  // 帯のまん中の写真を基準に、一覧の列と段へなめらかにつながる回転と高さを決める
+  const flow=(to?GL:0)*SPEED*.25,a=swirl-(h0-mid)*DP-flow,b=(mid-(C-1)/2)*2*Math.PI/C;
+  pm=Math.round((a-b)/(2*Math.PI))*2*Math.PI;ym=LO+STEP*(h0-mid)*DP/(2*Math.PI)+STEP*(mid-(C-1)/2)/C;
+  rm=Math.floor(mid/C);FW=Math.min(PW,2*Math.PI*rad()/C*.88)}
+// ほどける：筒の曲がりをゆるめて平らな面にし、そのまま引いて1年を収める
+function unroll(i){
+  const C=grid.c,c=i%C,row=Math.floor(i/C),th=(c-(C-1)/2)*2*Math.PI/C,w=LOOSE*(1-inout(clamp(G/2.3))),u=head-hb-i+SC[i].u*w,R=rad();
+  const k0=inout(clamp(G/2.1)),k1=inout(clamp((G-.7)/2.4)),k2=inout(clamp((G-1.6)/3.3)),ka=1-k1;
+  const a=mix(swirl-u*DP-pm-2*Math.PI*row,th,k0),y=mix(mix(LO+STEP*u*DP/(2*Math.PI),ym-STEP*(row+(c-(C-1)/2)/C),k0),ym-STEP*rm-FW*1.14*(row-rm),k1);
+  if(ka>.002)P.set(Math.sin(a*ka)*R/ka,y,R-(1-Math.cos(a*ka))*R/ka);else P.set(a*R,y,R);
+  Q.setFromAxisAngle(NN.set(0,1,0),a*ka);if(w>0)loosen(i,w);TK.copy(TQ).slerp(ID,k1);P.applyQuaternion(TK);Q.premultiply(TK);
+  cell(GP,i,0);P.lerp(GP,k2);
+  // 中央の段はまっすぐのまま、上へいくほど逆さの山、下へいくほど山になり、並ぶころに中央へ向かって収束する
+  const v=Math.sin(Math.PI*clamp((G-.5)/4.5))**1.1*CURVE*(tall?.5:1);
+  if(v){const hw=W*.5*DC/FOC,q=clamp(P.x/hw,-1.25,1.25)*Math.PI/2,far=clamp(P.y/(H*.5*DC/FOC),-1.5,1.5)*H*.5*DC/FOC,b=v*far;
+    P.y+=b*(1-Math.cos(q));Q.premultiply(Q2.setFromAxisAngle(NN.set(0,0,1),Math.atan(b*Math.sin(q)*Math.PI/2/hw)))}
+  return k2}
+function step(dt){
+  t+=dt;now+=dt;const e=1-Math.exp(-dt*7);
+  if(auto&&!still&&t>END+HOLD&&open<0&&!drag)turn(1);
+  G=clamp(G+(list?dt:-dt),0,GL);
+  const gone=inout(clamp((G-.05)/1.1));fade(1-gone);rig.visible=gone<1;
+  rig.rotation.set(LOOK,-.5+(still?0:now*2*Math.PI/TURNT),0);   // 斜め上から見下ろしたまま、同じ向きに回り続ける
+  if(halo)halo.material.opacity=1-gone;   // カメラは動かず、その場で消える
+  if(!drag){scr+=sv*dt;sv*=Math.exp(-dt*3)}scr=clamp(scr,0,grid.long);
+  spin*=Math.exp(-dt*(drag?9:3));                                            // 手で回したぶんは、離すとすぐ元の速さへ
+  head+=((still?0:SPEED)+spin)*dt/DP;
+  if(mouse&&!drag&&open<0&&G===GL){hov=find(mouse);cv.style.cursor=hov===-1?'default':'pointer'}else{hov=-1;if(!G)cv.style.cursor='grab'}   // マウスを重ねた反応は一覧だけ。渦では出さない
+  lift+=((open>=0?1:0)-lift)*e;if(open>=0)last=open;else if(lift<.002){lift=0;last=-1}
+  U.dim.value=lift*.82;U.sel.value=last;sharp(dt);
+  for(let i=0;i<DONE;i++){                                                   // 写真のある日だけを隙間なくつなぐ
+    const u=(((head-i)%DONE)+DONE)%DONE;const lw=!wr[i]?1-inout(clamp(G/2.3)):1;let s=mix(FW,PW,lw)*(1+SC[i].s*LOOSE*lw);
+    const j=4*Math.abs(Math.sin(i*12.9898)*43758.5453%1);                     // 1枚ごとに少しずつずらす
+    dev[i]=i===last&&lift>.02?1:clamp(Math.min((t-RUN-j*.05)/(RUNLEN-.2),(u-BOT-j)/7));
+    if(G>0){
+      const flat=grid.q*.93;let k=0;
+      mag[i]+=((i===hov&&open<0&&G===GL?1:0)-mag[i])*(1-Math.exp(-dt*14));if(mag[i]<.003)mag[i]=0;
+      if(!wr[i]){k=unroll(i);dev[i]=Math.max(i<=head-hb?dev[i]:0,clamp((G-.5-j*.12)/1.3))}
+      else{k=G<.95?0:1;                                              // 年をまたいだ先の写真は、いったん消えて一覧の場所に現れる
+        if(!k){spiral(u,i);dev[i]=Math.min(dev[i],1-clamp((G-j*.09)/.35))}else dev[i]=clamp((G-1.3-j*.1)/1.3)}
+      if(k===1||mag[i]){cell(GP,i,.10*mag[i]);P.copy(GP);Q.copy(ID)}
+      if(i===last&&lift>.02)dev[i]=1;
+      s=mix(s,flat*(DC-(k===1?GP.z:0))/FOC*(1+mag[i]*(grid.q<70?1.3:.5)),k)}
+    else spiral(u,i);
+    dd[i]=DC-P.z;
+    Z.copy(P).project(cam);sx[i]=(Z.x+1)/2*W;sy[i]=(1-Z.y)/2*H;sw[i]=FOC*s/(DC-P.z);
+    if(i===last&&lift>0){const B=Math.min(box.v*.86,box.w*.82,400),z=DC*.42;P2.set(0,0,DC-z);const l=lift;P.lerp(P2,l);Q.slerp(ID,l);s=mix(s,B*z/FOC,l)}
+    M.compose(P,Q,Z.set(s,s,s));mesh.setMatrixAt(i,M)}
+  devA.needsUpdate=true;mesh.instanceMatrix.needsUpdate=true;ren.render(scene,cam);ui()}
+// 開いた写真の高解像度版を、そのときだけ読み込む
+const LIST=DATA.img;let want=-1;
+function sharp(dt){
+  if(open>=0&&open!==want){const i=want=open;U.hk.value=0;U.hn.value=-1;
+    if(LIST&&LIST[i]){const m=new Image();m.crossOrigin='anonymous';m.onload=()=>{if(want!==i)return;if(U.hi.value)U.hi.value.dispose();const x=new THREE.Texture(m);x.anisotropy=8;x.needsUpdate=true;U.hi.value=x;U.hn.value=i;U.hk.value=0};m.src=DATA.base+LIST[i]+'?w=1000&fm=webp&q=82'}}
+  if(open<0&&last<0)want=-1;
+  if(U.hn.value>=0)U.hk.value=Math.min(1,U.hk.value+dt*4)}
+const memo={},set=(k,v)=>{if(memo[k]!==v)$(k).textContent=memo[k]=v};
+function ui(){
+  let n=t<END?(t<RUN?0:clamp(Math.ceil((t-RUN)/RUNLEN*DONE),1,DONE)):DONE;
+  const i=open>=0?open:hov>=0?hov:n-1;
+  set('date',n?jp(i):'');set('num',n?`${open>=0||hov>=0?i+1:n} / ${TOTAL}`:'');
+  const b=$('bars').children;for(let m=0;m<12;m++){const g=clamp(n/(TOTAL/12)-m);b[m].style.opacity=.35+.65*g;b[m].style.transform=`scaleY(${.25+.75*g*(.55+.45*Math.sin(m*2.3+1))})`}
+  $('msg').style.opacity=G>GL-.6?1:0;
+  const p=$('pick'),show=hov>=0&&open<0&&t>=END;p.style.opacity=show?1:0;
+  if(show){const w=sw[hov]*1.12+8;Object.assign(p.style,{left:sx[hov]-w/2+'px',top:sy[hov]-w/2+'px',width:w+'px',height:w+'px'});p.lastElementChild.textContent=jp(hov)}}
+function find(e){let b=-1,m=1e9;for(let i=0;i<DONE;i++){if(dev[i]<.6)continue;const d=Math.max(Math.abs(sx[i]-e.clientX),Math.abs(sy[i]-e.clientY));if(d<sw[i]*.56&&dd[i]<m){m=dd[i];b=i}}return b}
+cv.addEventListener('pointerdown',e=>{if(t<END||G>0&&G<GL)return;cv.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,performance.now()];moved=0});
+cv.addEventListener('pointermove',e=>{
+  if(!drag){if(e.pointerType==='mouse')mouse={clientX:e.clientX,clientY:e.clientY};return}
+  if(G>0){const n=performance.now(),dy=e.clientY-drag[1];moved+=Math.hypot(e.clientX-drag[0],dy);if(open<0&&moved>6){scr-=dy;sv=mix(sv,-dy/Math.max(.008,(n-drag[2])/1000),.5)}drag=[e.clientX,e.clientY,n];return}
+  // 渦を手で回す
+  const n=performance.now(),dt=Math.max(.008,(n-drag[2])/1000),da=(e.clientX-drag[0])/(FOC/(DC-rad(0)))/rad(0);
+  moved+=Math.hypot(e.clientX-drag[0],e.clientY-drag[1]);drag=[e.clientX,e.clientY,n];
+  if(moved>6&&open<0){hov=-1;spin=mix(spin,clamp(-da/dt,-9,9),.5)}});
+cv.addEventListener('pointerup',e=>{if(!drag)return;if(performance.now()-drag[2]>90)spin=sv=0;drag=null;if(moved>6)return;
+  if(open>=0){open=hov=-1;return}const i=e.pointerType==='mouse'&&hov>=0?hov:find(e);if(i>=0){open=i;hov=-1}});
+cv.addEventListener('pointercancel',()=>{drag=null});cv.addEventListener('pointerleave',()=>{if(!drag){mouse=null;hov=-1}});
+cv.addEventListener('wheel',e=>{if(G===GL&&grid.long&&open<0){e.preventDefault();sv=0;scr+=e.deltaY}},{passive:false});
+cv.addEventListener('keydown',e=>{if(t<END||G>0&&G<GL)return;const q=G?grid.c:7,d={ArrowRight:1,ArrowLeft:-1,ArrowDown:q,ArrowUp:-q}[e.key];
+  if(d){e.preventDefault();open=clamp((open>=0?open:DONE-1-d)+d,0,DONE-1);hov=-1}
+  else if(e.key==='Enter'&&open<0){open=DONE-1}else if(e.key==='Escape'||e.key==='Enter')open=hov=-1});
+addEventListener('resize',()=>{size();swirl=rest()});size();
+// ---- 読み込みの％。Three.js・写真シート・3Dモデルの合計で、準備がすべて終わると100になる ----
+const SHEET=W>700?'photos.webp':'photos-s.webp',SZ=DATA.size||{},JS=(SZ['js/three.min.js']||603445)+(SZ['js/GLTFLoader.js']||96550);
+const ALL=JS+(SZ[SHEET]||(W>700?3.1e6:2.05e6))+(SZ['camera.glb']||2622108);
+let got=JS,ready=false,failed=false,shown=0;   // ここに来た時点で Three.js は読み込み済み
+async function load(url){                       // 受け取った分だけ got を進めながら読み込む
+  const r=await fetch(url);if(!r.ok)throw Error(r.status);
+  if(!r.body){const b=await r.arrayBuffer();got+=b.byteLength;return b}
+  const rd=r.body.getReader(),a=[];for(;;){const{done,value}=await rd.read();if(done)break;a.push(value);got+=value.length}
+  return new Blob(a).arrayBuffer()}
+const counted=new Promise(ok=>{let p=performance.now();(function tick(n){
+  if(failed)return;const to=ready?100:Math.min(99,got/ALL*100),dt=clamp((n-p)/1000||0,0,.1);p=n;
+  shown=Math.min(to,Math.max(shown,shown+(to-shown)*(1-Math.exp(-dt*10))+dt*8));
+  const v=Math.floor(shown);$('pctn').textContent=v;$('bar').setAttribute('aria-valuenow',v);$('bar').firstElementChild.style.transform=`scaleX(${shown/100})`;
+  if(shown>=100)ok();else requestAnimationFrame(tick)})(p)});
+const img=new Image(),imgOK=load(SHEET+'?v='+DATA.v).then(b=>new Promise((r,j)=>{const u=URL.createObjectURL(new Blob([b],{type:'image/webp'}));img.onload=()=>{URL.revokeObjectURL(u);r()};img.onerror=j;img.src=u}));
+const glb=load('camera.glb').then(b=>new Promise((r,x)=>new THREE.GLTFLoader().parse(b,'',r,x)));
+Promise.all([imgOK,glb]).then(async([,g])=>{
+  const x=new THREE.Texture(img);x.anisotropy=8;x.needsUpdate=true;U.map.value=x;U.aw.value=img.naturalWidth;setup(g);ren.initTexture(x);ren.compile(scene,cam);
+  ready=true;await counted;$('err').style.opacity=0;await new Promise(r=>setTimeout(r,400));$('err').remove();begin();if(still){t=END;G=GL;list=1;auto=0}
+  let p=performance.now();(function loop(n){step(clamp((n-p)/1000||0,0,.25));p=n;requestAnimationFrame(loop)})(p)
+}).catch(e=>{failed=true;console.error(e);$('err').textContent='読み込めませんでした。再読み込みしてください。'});
+})();
+</script></body></html>

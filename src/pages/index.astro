@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { client, type Photo } from '../lib/microcms';
+import banner from '@assets/img/banner.jpg';
 
 // microCMSからphotoデータを取得
 const response = await client.getList<Photo>({
@@ -53,6 +54,15 @@ const photoData = photos.map(p => ({
     <img id="photo-overlay-img" class="photo-overlay__img" src="" alt="" />
   </div>
   <canvas id="webgl"></canvas>
+  <a class="photo-2026-banner" href="/2026/" data-no-swup>
+    <img src={banner.src} width={banner.width} height={banner.height} alt="" />
+    <span class="photo-2026-banner-text">
+      2026年/365枚、<br>ぜんぶ並べました。
+      <svg viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M1 8H21M14 1L21 8L14 15" />
+      </svg>
+    </span>
+  </a>
   <p class="photo-zine-btn">
     <a target="_blank" href="https://zine.attdesign.site/">
       「Photoire」がZINEになりました
@@ -140,6 +150,47 @@ const photoData = photos.map(p => ({
     color: #fff;
     line-height: 1.6;
     letter-spacing: .016em;
+  }
+  .photo-2026-banner{
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    width: 200px;
+    container-type: inline-size;
+    color: #fff;
+  }
+  .photo-2026-banner img{
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .photo-2026-banner-text{
+    position: absolute;
+    top: 31%;
+    left: 25.5%;
+    font-family: var(--ff-jp2);
+    font-size: 5.6cqw;
+    font-weight: 700;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+  .photo-2026-banner svg{
+    display: block;
+    width: 5.6cqw;
+    margin-top: 4cqw;
+    transition: transform .4s ease;
+  }
+  .photo-2026-banner:hover svg{
+    transform: translateX(4px);
+  }
+  .photo-2026-banner:focus-visible{
+    outline: 2px solid #202020;
+    outline-offset: 3px;
+  }
+  @media (min-width:768px) {
+    .photo-2026-banner{
+      width: 232px;
+    }
   }
   </style>
 </Layout>

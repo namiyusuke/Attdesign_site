@@ -23,3 +23,6 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# /2026/ の写真シート（ビルド時に自動生成）
+public/2026/photos*
