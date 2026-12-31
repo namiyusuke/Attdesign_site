@@ -61,6 +61,7 @@ const HOLD=2;                           // 渦を見せてから、一覧へほ�
 const SIZE=1.2,SPACE=1.95;               // 渦の写真の大きさと、隣との間隔（写真の幅に対する割合）
 const LOOSE=1;                         // 渦の写真のばらつき。0で整列、1で自然に散る
 const GL=5.2;                           // 一覧へほどける長さ（秒）
+const PACE=.6;                          // ほどけるときの緩急。0で均等、大きいほど「溜めて、一気に動き、ゆっくり止まる」（0〜0.8）
 const LOOK=.52,TURNT=14;                // カメラを斜め上から見下ろす角度（ラジアン）と、1周の秒数
 const CURVE=.95;                        // ほどけるとき、上の段が逆さの山・下の段が山になる大きさ。0でまっすぐ
 const TILT=.21;                         // 見下ろす角度
@@ -146,7 +147,7 @@ let W=1,H=1,box={},grid={},DC=9,FOC=1,PW=.66,RS=1,DP=.2,tall=false;
 const PH=new Float32Array(TOTAL+1),YY=new Float32Array(TOTAL+1); // らせんの各位置の角度と高さ
 let LO=0,STEP=1,hb=0,ym=0,pm=0,rm=0,FW=.68;                // rm: 開くときの中心の段、FW: 平らに開いたときの写真の幅
 const wr=new Uint8Array(TOTAL),TK=new THREE.Quaternion();
-let G=0,list=0,auto=1,scr=0,sv=0;const mag=new Float32Array(TOTAL),GP=new THREE.Vector3();
+let G=0,GT=0,list=0,auto=1,scr=0,sv=0;const mag=new Float32Array(TOTAL),GP=new THREE.Vector3();
 let t=0,now=0,head=0,swirl=0,spin=0,TOP=60,BOT=0,mouse=null,hov=-1,open=-1,last=-1,lift=0,drag=null,moved=0;
 const sx=new Float32Array(TOTAL),sy=new Float32Array(TOTAL),sw=new Float32Array(TOTAL),dd=new Float32Array(TOTAL);
 // 輪の半径。上から下まで一定
@@ -221,14 +222,15 @@ function unroll(i){
   Q.setFromAxisAngle(NN.set(0,1,0),a*ka);if(w>0)loosen(i,w);TK.copy(TQ).slerp(ID,k1);P.applyQuaternion(TK);Q.premultiply(TK);
   cell(GP,i,0);P.lerp(GP,k2);
   // 中央の段はまっすぐのまま、上へいくほど逆さの山、下へいくほど山になり、並ぶころに中央へ向かって収束する
-  const v=Math.sin(Math.PI*clamp((G-.5)/4.5))**1.1*CURVE*(tall?.5:1);
+  const v=Math.sin(Math.PI*clamp((G-.5)/4.5))**1.1*(1-inout(clamp((G-3.3)/1.6)))*CURVE*(tall?.5:1);   // 並び終わる4.9秒（k2が1になる時）までに、曲がりをなめらかに0にする
   if(v){const hw=W*.5*DC/FOC,q=clamp(P.x/hw,-1.25,1.25)*Math.PI/2,far=clamp(P.y/(H*.5*DC/FOC),-1.5,1.5)*H*.5*DC/FOC,b=v*far;
     P.y+=b*(1-Math.cos(q));Q.premultiply(Q2.setFromAxisAngle(NN.set(0,0,1),Math.atan(b*Math.sin(q)*Math.PI/2/hw)))}
   return k2}
 function step(dt){
   t+=dt;now+=dt;const e=1-Math.exp(-dt*7);
   if(auto&&!still&&t>END+HOLD&&open<0&&!drag)turn(1);
-  G=clamp(G+(list?dt:-dt),0,GL);
+  GT=clamp(GT+(list?dt:-dt),0,GL);                                           // GT: 実際の経過秒、G: 緩急をつけた進み具合
+  {const x=GT/GL,y=x-PACE*Math.sin(2*Math.PI*x)/(2*Math.PI);G=GT>=GL?GL:4.9*(1-(1-y)**(1+PACE*.6))}   // 4.9 で並び終わる
   const gone=inout(clamp((G-.05)/1.1));fade(1-gone);rig.visible=gone<1;
   rig.rotation.set(LOOK,-.5+(still?0:now*2*Math.PI/TURNT),0);   // 斜め上から見下ろしたまま、同じ向きに回り続ける
   if(halo)halo.material.opacity=1-gone;   // カメラは動かず、その場で消える
@@ -308,7 +310,7 @@ const img=new Image(),imgOK=load(SHEET+'?v='+DATA.v).then(b=>new Promise((r,j)=>
 const glb=load('camera.glb').then(b=>new Promise((r,x)=>new THREE.GLTFLoader().parse(b,'',r,x)));
 Promise.all([imgOK,glb]).then(async([,g])=>{
   const x=new THREE.Texture(img);x.anisotropy=8;x.needsUpdate=true;U.map.value=x;U.aw.value=img.naturalWidth;setup(g);ren.initTexture(x);ren.compile(scene,cam);
-  ready=true;await counted;$('err').style.opacity=0;await new Promise(r=>setTimeout(r,400));$('err').remove();begin();if(still){t=END;G=GL;list=1;auto=0}
+  ready=true;await counted;$('err').style.opacity=0;await new Promise(r=>setTimeout(r,400));$('err').remove();begin();if(still){t=END;G=GT=GL;list=1;auto=0}
   let p=performance.now();(function loop(n){step(clamp((n-p)/1000||0,0,.25));p=n;requestAnimationFrame(loop)})(p)
 }).catch(e=>{failed=true;console.error(e);$('err').textContent='読み込めませんでした。再読み込みしてください。'});
 })();
